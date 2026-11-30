@@ -3,6 +3,7 @@ import json
 import os
 import random
 import hashlib
+from PIL import Image
 from evaluator import score_plating_image
 from models import IMAGE_MODEL_ID, VLM_LLM_MODEL_ID
 from pipeline import count_clip_tokens, generate_llm_plan, render_image, run_condition_c_critic
@@ -11,6 +12,7 @@ from prompts import (
     build_condition_a_prime_prompt,
     build_condition_a_prompt,
 )
+from critic import clip_score
 
 DEFAULT_SEEDS = [42, 108]
 
@@ -84,7 +86,7 @@ def run_batch(
                         prompt_str, parsed_ing, base_seed=seed, n_candidates=3
                     )
                     best_img.save(img_path)
-                    vlm_score = best_score
+                    vlm_score = score_plating_image(parsed_ing, best_img)
                     extra = {"candidate_scores": all_cand_scores}
                 else:
                     img = render_image(prompt_str, seed=seed)
@@ -122,6 +124,7 @@ def run_batch(
                     ),
                     "image_path": img_filename,
                     "vlm_scores": vlm_score,
+                    "clip_score": clip_score(Image.open(img_path), f"a well plated dish of {parsed_ing} on a clean plate"),
                     "models": {"vlm_llm": VLM_LLM_MODEL_ID, "image": IMAGE_MODEL_ID},
                     **extra,
                 }
