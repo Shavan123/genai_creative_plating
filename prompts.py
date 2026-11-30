@@ -11,7 +11,7 @@ You are an executive chef and culinary visual designer. Follow these 5 Plating M
 
 # Alternative knowledge source for real-world plating examples vs. abstract Manifesto rules comparison.
 FEW_SHOT_GROUNDING = """
-Base your spatial layout on these verified real-world plating patterns:
+Base your spatial layout on these hand-written plating patterns (general chef conventions, not taken from a dataset)::
 - Pattern 1 (Protein + Puree + Veg): Swooshed puree on the left third, protein stacked at a 45-degree angle leaning against the puree, vegetables bundled tightly beside it, 40% clean rim.
 - Pattern 2 (Pasta/Bowl): Twirled vertical nest of pasta centered in a wide-rim bowl, sauce pooled strictly underneath rather than poured over the top, cheese dusted only on the peak.
 - Pattern 3 (Dessert/Sweet): Main baked item placed slightly off-center, scoop of ice cream or yogurt anchored neatly beside it, sliced fruit fanned cleanly along one edge.
