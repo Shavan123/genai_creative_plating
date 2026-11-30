@@ -105,37 +105,37 @@ def generate_llm_plan(
         }
 
 
-def generate_plating_concepts(
-    user_dish_input: str, style: str, plate_type: str
-) -> tuple[Image.Image, Image.Image, str, str, str]:
-    """Full Multi-System Pipeline: LLM Layout Planning -> Diffusion Rendering (Guided vs. Baseline)."""
-    if not user_dish_input or not user_dish_input.strip():
-        raise ValueError("Please describe your dish or ingredients first.")
+def render_image(prompt: str, seed: int) -> Image.Image:
+    """Renders a deterministic 512x512 image in 4 steps using local SDXL-Turbo."""
+    pipe = get_sdxl_turbo()
+    device = get_device()
+    safe_prompt = _cap_prompt_to_clip_limit(prompt, max_tokens=74)
+    generator = torch.Generator(device=device).manual_seed(seed)
 
-    client = get_client()
-    clean_input = user_dish_input.strip()
-
-    # Step 1: LLM Culinary Layout Planner
-    plan = plan_plating_layout(clean_input, style, plate_type)
-    parsed_ingredients = plan.get("parsed_ingredients", clean_input)
-    guided_prompt = plan.get("image_prompt", "")
-    steps_text = plan.get("plating_steps", "")
-
-    # Step 2: Render Manifesto-Guided Plating Image
-    guided_img = client.text_to_image(
-        prompt=guided_prompt,
-        model=IMAGE_MODEL,
-        width=768,
-        height=768,
+    result = pipe(
+        prompt=safe_prompt,
+        num_inference_steps=4,
+        guidance_scale=0.0,
+        width=512,
+        height=512,
+        generator=generator,
     )
+    return result.images[0]
 
-    # Step 3: Render Naive Baseline Image (for Week 10-11 comparison)
-    baseline_prompt = build_baseline_prompt(clean_input)
-    baseline_img = client.text_to_image(
-        prompt=baseline_prompt,
-        model=IMAGE_MODEL,
-        width=768,
-        height=768,
-    )
 
-    return guided_img, baseline_img, guided_prompt, steps_text, parsed_ingredients
+def run_condition_c_critic(
+    image_prompt: str, parsed_ingredients: str, base_seed: int, n_candidates: int = 3
+) -> tuple[Image.Image, dict, list[dict]]:
+    """Condition C (Plan + Critic): Generates N candidates across seeds and selects the top VLM-scored image."""
+    from evaluator import score_plating_image
+
+    candidates = []
+    for i in range(n_candidates):
+        cand_seed = base_seed + (i * 100)
+        img = render_image(image_prompt, seed=cand_seed)
+        score_data = score_plating_image(parsed_ingredients, img)
+        candidates.append({"seed": cand_seed, "image": img, "scores": score_data})
+
+    best = max(candidates, key=lambda c: c["scores"].get("total_score", 0))
+    all_scores = [{"seed": c["seed"], "scores": c["scores"]} for c in candidates]
+    return best["image"], best["scores"], all_scores

@@ -1,58 +1,52 @@
-import base64
-import io
-import os
-from dotenv import load_dotenv
+import json
+import re
 from PIL import Image
-from pipeline import get_client
-
-load_dotenv()
-VLM_EVAL_MODEL = os.getenv("VLM_EVAL_MODEL", "Qwen/Qwen2.5-VL-7B-Instruct")
+from pipeline import _run_qwen_chat
 
 
-def _image_to_data_url(image: Image.Image) -> str:
-    buffer = io.BytesIO()
-    image.convert("RGB").save(buffer, format="JPEG", quality=85)
-    b64_str = base64.b64encode(buffer.getvalue()).decode("utf-8")
-    return f"data:image/jpeg;base64,{b64_str}"
-
-
-def evaluate_plating(available_ingredients: str, generated_image: Image.Image) -> str:
-    """Scores a generated plating image on Ingredient Fidelity and Manifesto Aesthetics."""
-    if generated_image is None:
-        return "No image available to evaluate."
-
-    client = get_client()
-    img_url = _image_to_data_url(generated_image)
+def score_plating_image(available_ingredients: str, generated_image: Image.Image) -> dict:
+    """Strict local VLM-as-a-Judge calibrated around 3/5 baseline to avoid score inflation."""
+    prompt_text = (
+        f"You are a strict culinary inspector auditing a generated food image against the user's ONLY allowed ingredients: [{available_ingredients}].\n\n"
+        "First, inspect the image closely for ANY unmentioned herbs, green leaves, extra sauces, powders, or side items not in the allowed list.\n"
+        "Use a strict grading scale where 3 is average and 5 is rare:\n"
+        "- ingredient_fidelity (1-5): Start at 5. Subtract 2 points if ANY unmentioned garnish, herb, sauce, or extra food appears. Subtract 2 points if a listed ingredient is missing.\n"
+        "- compositional_balance (1-5): Default is 3. Give 4 or 5 ONLY if at least 30% of the plate is clean empty negative space with deliberate height/focal grouping. Give 1-2 if crowded, flat, or messy.\n"
+        "- reproducibility (1-5): Default is 3. Give 4 or 5 ONLY if a home cook could realistically plate this with standard kitchen spoons. Give 1-2 if it looks AI-warped, floating, or restaurant-tweezered.\n\n"
+        "Return ONLY valid JSON with these exact keys:\n"
+        '{"detected_extras": "<list any unmentioned items seen, or \'none\'>", '
+        '"ingredient_fidelity": <int 1-5>, "compositional_balance": <int 1-5>, '
+        '"reproducibility": <int 1-5>, "critique": "<1 critical sentence explaining deductions>"}'
+    )
 
     messages = [
         {
             "role": "user",
             "content": [
-                {"type": "image_url", "image_url": {"url": img_url}},
-                {
-                    "type": "text",
-                    "text": (
-                        f"You are a culinary design evaluator. Compare this generated plating image against "
-                        f"the user's actual available ingredients: [{available_ingredients}].\n\n"
-                        "Score each criterion from 1 (poor) to 5 (excellent):\n"
-                        "- Ingredient Fidelity (1-5): Does the plate use ONLY the listed ingredients without hallucinating extra garnishes, sauces, or sides?\n"
-                        "- Negative Space & Balance (1-5): Is 30-40% of the plate clean negative space with a clear focal point?\n"
-                        "- Home Reproducibility (1-5): Could a home cook realistically plate their food like this?\n\n"
-                        "Format your response cleanly as:\n"
-                        "Ingredient Fidelity: X/5\n"
-                        "Negative Space & Balance: X/5\n"
-                        "Home Reproducibility: X/5\n"
-                        "Critique: <2 concise sentences explaining strengths and any hallucinated elements>"
-                    ),
-                },
+                {"type": "image", "image": generated_image},
+                {"type": "text", "text": prompt_text},
             ],
         }
     ]
 
-    response = client.chat_completion(
-        model=VLM_EVAL_MODEL,
-        messages=messages,
-        max_tokens=220,
-        temperature=0.2,
-    )
-    return response.choices[0].message.content.strip()
+    raw = _run_qwen_chat(messages, max_new_tokens=190, temperature=0.0)
+    try:
+        match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
+        data = json.loads(match.group(0) if match else raw)
+        fid = max(1, min(5, int(data.get("ingredient_fidelity", 3))))
+        bal = max(1, min(5, int(data.get("compositional_balance", 3))))
+        rep = max(1, min(5, int(data.get("reproducibility", 3))))
+        data["ingredient_fidelity"] = fid
+        data["compositional_balance"] = bal
+        data["reproducibility"] = rep
+        data["total_score"] = fid + bal + rep
+        return data
+    except Exception:
+        return {
+            "detected_extras": "unknown",
+            "ingredient_fidelity": 0,
+            "compositional_balance": 0,
+            "reproducibility": 0,
+            "total_score": 0,
+            "critique": f"Parse fallback: {raw[:120]}",
+        }
