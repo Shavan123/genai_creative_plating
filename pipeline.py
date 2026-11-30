@@ -1,22 +1,46 @@
 import json
-import os
-from dotenv import load_dotenv
-from huggingface_hub import InferenceClient
+import re
+import torch
 from PIL import Image
-from prompts import PLATING_MANIFESTO, STYLE_GUIDES, build_baseline_prompt
+from models import get_device, get_qwen_vlm, get_sdxl_turbo
+from prompts import (
+    FEW_SHOT_GROUNDING,
+    PLATING_MANIFESTO,
+    STYLE_GUIDES,
+    condition_a_prime_prompt,
+)
 
-load_dotenv()
 
-HF_TOKEN = os.getenv("HF_TOKEN")
-HF_PROVIDER = os.getenv("HF_PROVIDER", "auto")
-LLM_MODEL = os.getenv("LLM_MODEL", "meta-llama/Llama-3.1-8B-Instruct")
-IMAGE_MODEL = os.getenv("IMAGE_MODEL", "black-forest-labs/FLUX.1-schnell")
+def _run_qwen_chat(messages: list[dict], max_new_tokens: int = 350, temperature: float = 0.3) -> str:
+    """Runs local inference on Qwen/Qwen3.5-2B for either text-only or image+text prompts."""
+    model, processor = get_qwen_vlm()
+    inputs = processor.apply_chat_template(
+        messages,
+        add_generation_prompt=True,
+        tokenize=True,
+        return_dict=True,
+        return_tensors="pt",
+    ).to(model.device)
 
+    gen_kwargs = {
+        "max_new_tokens": max_new_tokens,
+        "do_sample": temperature > 0.0,
+    }
+    if temperature > 0.0:
+        gen_kwargs["temperature"] = temperature
+        gen_kwargs["top_p"] = 0.9
 
-def get_client() -> InferenceClient:
-    if not HF_TOKEN or HF_TOKEN == "hf_your_token_here":
-        raise ValueError("HF_TOKEN is missing! Add your valid Hugging Face token to the .env file.")
-    return InferenceClient(api_key=HF_TOKEN, provider=HF_PROVIDER, timeout=90)
+    with torch.no_grad():
+        output_ids = model.generate(**inputs, **gen_kwargs)
+
+    generated_ids = output_ids[0][inputs["input_ids"].shape[-1] :]
+    raw_text = processor.decode(generated_ids, skip_special_tokens=True).strip()
+
+    # Strip <think>...</think> blocks if emitted, and clean markdown JSON fences
+    raw_text = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
+    if raw_text.startswith("```"):
+        raw_text = raw_text.strip("`").removeprefix("json").strip()
+    return raw_text
 
 
 def plan_plating_layout(user_dish_input: str, style: str, plate_type: str) -> dict:
