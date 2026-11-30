@@ -7,7 +7,7 @@ from prompts import (
     FEW_SHOT_GROUNDING,
     PLATING_MANIFESTO,
     STYLE_GUIDES,
-    build_condition_a_prime_promt,
+    build_condition_a_prime_prompt,
     build_shared_prefix,
 )
 
