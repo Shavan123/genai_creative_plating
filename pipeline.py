@@ -10,6 +10,7 @@ from prompts import (
     build_condition_a_prime_prompt,
     build_shared_prefix,
 )
+from critic import clip_score
 
 
 def _run_qwen_chat(messages: list[dict], max_new_tokens: int = 350, temperature: float = 0.3) -> str:
@@ -139,8 +140,9 @@ def run_condition_c_critic(
     for i in range(n_candidates):
         cand_seed = base_seed + 1000 + (i * 100)
         img = render_image(image_prompt, seed=cand_seed)
-        score_data = score_plating_image(parsed_ingredients, img)
-        candidates.append({"seed": cand_seed, "image": img, "scores": score_data})
+        s = clip_score(img, f"a well plated dish of {parsed_ingredients} on a clean plate")
+        candidates.append({"seed": cand_seed, "image": img,
+                           "scores": {"clip_score": s, "total_score": s}})
 
     best = max(candidates, key=lambda c: c["scores"].get("total_score", 0))
     all_scores = [{"seed": c["seed"], "scores": c["scores"]} for c in candidates]
