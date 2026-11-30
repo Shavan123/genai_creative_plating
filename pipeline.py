@@ -100,7 +100,7 @@ def generate_llm_plan(
         return plan
     except Exception:
         fallback_prompt = _cap_prompt_to_clip_limit(
-            condition_a_prime_prompt(user_dish_input, style, plate_type),
+            build_condition_a_prime_prompt(user_dish_input, style, plate_type),
             max_tokens=74,
         )
         return {
