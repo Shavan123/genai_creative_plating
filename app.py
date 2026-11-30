@@ -6,7 +6,7 @@ from prompts import (
     BENCHMARK_DISHES,
     PLATE_OPTIONS,
     STYLE_GUIDES,
-    condition_a_prime_prompt,
+    build_condition_a_prime_prompt,
 )
 
 def handle_generate_plating(user_dish_input, style, plate_type):
