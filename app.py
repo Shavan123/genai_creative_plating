@@ -1,9 +1,13 @@
 import gradio as gr
-from evaluator import evaluate_plating
+from evaluator import score_plating_image
 from logger import save_experiment_run
-from pipeline import generate_plating_concepts
-from prompts import EXAMPLE_DISHES, PLATE_OPTIONS, STYLE_GUIDES
-
+from pipeline import generate_llm_plan, render_image, run_condition_c_critic
+from prompts import (
+    BENCHMARK_DISHES,
+    PLATE_OPTIONS,
+    STYLE_GUIDES,
+    condition_a_prime_prompt,
+)
 
 def handle_generate_plating(user_dish_input, style, plate_type):
     try:
