@@ -43,7 +43,7 @@ BENCHMARK_DISHES = [
 ]
 
 
-def condition_a_prompt(user_dish_input: str) -> str:
+def build_condition_a_prompt(user_dish_input: str) -> str:
     """Condition A (Naive): Raw dish text sent straight to the image model."""
     return f"A plated dish of {user_dish_input}."
 
