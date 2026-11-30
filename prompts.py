@@ -20,9 +20,9 @@ Use ONLY the user's actual ingredients; do not add unmentioned garnishes.
 
 # Visual aesthetic presets
 STYLE_GUIDES = {
-    "Minimalist Nordic": "clean geometric aesthetic, soft natural daylight, overhead 45-degree editorial food photography",
-    "Modern Fine Dining": "Michelin-inspired restraint, dramatic restaurant side lighting, shallow depth of field food photography",
-    "Rustic Artisanal": "warm homestyle elegance, relaxed natural textures, soft warm table lighting food photography",
+    "Minimalist Nordic": "soft natural daylight, clean minimalist editorial photo",
+    "Modern Fine Dining": "dramatic side lighting, shallow depth of field, fine dining photo",
+    "Rustic Artisanal": "warm soft table lighting, rustic homestyle photo",
 }
 
 # Standard plating options
