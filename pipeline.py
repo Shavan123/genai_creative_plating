@@ -54,7 +54,7 @@ def _cap_prompt_to_clip_limit(prompt: str, max_tokens: int = 74) -> str:
     return tokenizer.decode(trimmed_ids, skip_special_tokens=True).strip()
 
 def count_clip_tokens(prompt :str) -> int:
-    tokenizer = get_sxdl_turbo().tokenizer
+    tokenizer = get_sdxl_turbo().tokenizer
     return len(tokenizer.encode(prompt, add_special_tokens=False))
 
 def generate_llm_plan(
