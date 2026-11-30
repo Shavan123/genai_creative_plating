@@ -5,7 +5,7 @@ import random
 import hashlib
 from evaluator import score_plating_image
 from models import IMAGE_MODEL_ID, VLM_LLM_MODEL_ID
-from pipeline import count_clip_tokens, generate_llm_plan, render_image, run_condition_c_critic, 
+from pipeline import count_clip_tokens, generate_llm_plan, render_image, run_condition_c_critic
 from prompts import (
     BENCHMARK_DISHES,
     build_condition_a_prime_prompt,
