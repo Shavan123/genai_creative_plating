@@ -22,7 +22,7 @@ def _run_qwen_chat(messages: list[dict], max_new_tokens: int = 350, temperature:
         return_dict=True,
         return_tensors="pt",
     ).to(model.device)
-
+    print(inputs.keys())
     gen_kwargs = {
         "max_new_tokens": max_new_tokens,
         "do_sample": temperature > 0.0,
