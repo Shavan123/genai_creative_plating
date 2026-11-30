@@ -42,56 +42,67 @@ def _run_qwen_chat(messages: list[dict], max_new_tokens: int = 350, temperature:
         raw_text = raw_text.strip("`").removeprefix("json").strip()
     return raw_text
 
+def _cap_prompt_to_clip_limit(prompt: str, max_tokens: int = 74) -> str:
+    """Enforces SDXL-Turbo's 77-token CLIP limit (74 content tokens + special tokens) without truncation warnings."""
+    pipe = get_sdxl_turbo()
+    tokenizer = pipe.tokenizer
+    token_ids = tokenizer.encode(prompt, add_special_tokens=False)
+    if len(token_ids) <= max_tokens:
+        return prompt
+    trimmed_ids = token_ids[:max_tokens]
+    return tokenizer.decode(trimmed_ids, skip_special_tokens=True).strip()
 
-def plan_plating_layout(user_dish_input: str, style: str, plate_type: str) -> dict:
-    """System 1 (LLM): Parses user's dish description and designs a Manifesto-compliant layout."""
-    client = get_client()
+
+def generate_llm_plan(
+    user_dish_input: str, style: str, plate_type: str, grounding: str = "manifesto"
+) -> dict:
+    """Condition B Planner: Translates casual dish text into compact spatial geometry under CLIP's 77-token cap."""
     style_desc = STYLE_GUIDES.get(style, STYLE_GUIDES["Minimalist Nordic"])
+    knowledge_block = PLATING_MANIFESTO if grounding == "manifesto" else FEW_SHOT_GROUNDING
 
     system_prompt = (
-        f"{PLATING_MANIFESTO}\n\n"
-        "Your task is to take a home cook's casual description of their dish/ingredients and return a JSON object with exactly three keys:\n"
-        '1. "parsed_ingredients": A clean comma-separated list of ONLY the ingredients the user actually has.\n'
-        '2. "image_prompt": A detailed, realistic food photography prompt (60-90 words) describing how to arrange ONLY those exact ingredients on the requested plate in the chosen aesthetic. Specify exact positions (e.g., off-center, stacked, sauce swoosh), negative space, and lighting. Explicitly forbid adding unmentioned garnishes.\n'
-        '3. "plating_steps": A string with 3 concise, numbered steps telling the home cook how to physically assemble the plate.\n'
-        "Return ONLY valid JSON without markdown formatting."
+        f"{knowledge_block}\n\n"
+        "Convert the user's dish description into a JSON object with exactly 4 keys:\n"
+        '1. "parsed_ingredients": concise comma-separated list of ONLY the user\'s actual ingredients.\n'
+        '2. "spatial_features": list of 3 short spatial claims (e.g., ["protein off-center left", "vertical stack", "40% empty rim"]).\n'
+        '3. "layout_phrase": a ULTRA-CONCISE 25-35 word food photography description specifying exact spatial positions on the plate, negative space, and lighting. Do NOT repeat the ingredient list or add unmentioned garnishes.\n'
+        '4. "plating_steps": 3 concise numbered assembly steps for a home cook.\n'
+        "Return ONLY valid JSON."
     )
 
-    user_prompt = (
-        f"User dish/ingredients: {user_dish_input}\n"
-        f"Chosen Aesthetic: {style} ({style_desc})\n"
-        f"Plate Type: {plate_type}"
-    )
+    user_msg = f"Dish: {user_dish_input}\nStyle: {style} ({style_desc})\nPlate: {plate_type}"
 
-    response = client.chat_completion(
-        model=LLM_MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        max_tokens=450,
-        temperature=0.4,
-    )
+    messages = [
+        {"role": "system", "content": [{"type": "text", "text": system_prompt}]},
+        {"role": "user", "content": [{"type": "text", "text": user_msg}]},
+    ]
 
-    raw_text = response.choices[0].message.content.strip()
-    # Strip markdown code fences if the LLM wraps the JSON
-    if raw_text.startswith("```"):
-        raw_text = raw_text.strip("`").removeprefix("json").strip()
+    raw_text = _run_qwen_chat(messages, max_new_tokens=360, temperature=0.3)
 
     try:
-        plan = json.loads(raw_text)
-    except json.JSONDecodeError:
-        # Fallback if model returns non-JSON text
-        plan = {
+        match = re.search(r"\{.*\}", raw_text, flags=re.DOTALL)
+        plan = json.loads(match.group(0) if match else raw_text)
+        parsed_ing = str(plan.get("parsed_ingredients", user_dish_input)).strip()
+        layout_phrase = str(plan.get("layout_phrase", "")).strip()
+
+        # Put strict fidelity constraint FIRST so CLIP never drops it
+        raw_prompt = (
+            f"Food photography of strictly ONLY {parsed_ing}, no extra garnishes. "
+            f"Served on {plate_type}. {layout_phrase}"
+        )
+        plan["image_prompt"] = _cap_prompt_to_clip_limit(raw_prompt, max_tokens=74)
+        return plan
+    except Exception:
+        fallback_prompt = _cap_prompt_to_clip_limit(
+            condition_a_prime_prompt(user_dish_input, style, plate_type),
+            max_tokens=74,
+        )
+        return {
             "parsed_ingredients": user_dish_input,
-            "image_prompt": (
-                f"Realistic food photography of {user_dish_input} plated on a {plate_type} "
-                f"in a {style} aesthetic ({style_desc}), generous negative space, clean rim, no extra garnishes."
-            ),
+            "spatial_features": ["parse_fallback"],
+            "image_prompt": fallback_prompt,
             "plating_steps": raw_text,
         }
-
-    return plan
 
 
 def generate_plating_concepts(
