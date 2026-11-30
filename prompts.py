@@ -1,3 +1,5 @@
+# Primary culinary rulebook
+# Encodes design principles such as negative space, height, color contrast, focal point, and strict ingredient fidelity) to guide the LLM spatial planner.
 PLATING_MANIFESTO = """
 You are an executive chef and culinary visual designer. Follow these 5 Plating Manifesto rules:
 1. NEGATIVE SPACE: Leave 30-40% of the plate empty to frame the food cleanly.
@@ -7,40 +9,49 @@ You are an executive chef and culinary visual designer. Follow these 5 Plating M
 5. STRICT INGREDIENT FIDELITY: Use ONLY the exact ingredients mentioned by the user. Do NOT invent extra garnishes, microgreens, edible flowers, sauces, or side items the user does not have.
 """.strip()
 
+# Alternative knowledge source for real-world plating examples vs. abstract Manifesto rules comparison.
+FEW_SHOT_GROUNDING = """
+Base your spatial layout on these verified real-world plating patterns:
+- Pattern 1 (Protein + Puree + Veg): Swooshed puree on the left third, protein stacked at a 45-degree angle leaning against the puree, vegetables bundled tightly beside it, 40% clean rim.
+- Pattern 2 (Pasta/Bowl): Twirled vertical nest of pasta centered in a wide-rim bowl, sauce pooled strictly underneath rather than poured over the top, cheese dusted only on the peak.
+- Pattern 3 (Dessert/Sweet): Main baked item placed slightly off-center, scoop of ice cream or yogurt anchored neatly beside it, sliced fruit fanned cleanly along one edge.
+Use ONLY the user's actual ingredients; do not add unmentioned garnishes.
+""".strip()
+
+# Visual aesthetic presets
 STYLE_GUIDES = {
-    "Minimalist Nordic": (
-        "Stark negative space, clean geometric placement, delicate vertical stacking, "
-        "soft natural daylight, overhead 45-degree editorial food photography."
-    ),
-    "Modern Fine Dining": (
-        "Artistic sauce swoosh or dot placement, high vertical focal point, "
-        "dramatic restaurant side lighting, shallow depth of field, Michelin-inspired restraint."
-    ),
-    "Rustic Artisanal": (
-        "Abundant organic central clustering, warm homestyle elegance, relaxed natural textures, "
-        "soft warm table lighting, inviting bistro presentation."
-    ),
-    "Bistro Contemporary": (
-        "Balanced asymmetrical composition, clean plate rim, neat portioning with natural height, "
-        "crisp natural lighting, modern casual restaurant aesthetic."
-    ),
+    "Minimalist Nordic": "clean geometric aesthetic, soft natural daylight, overhead 45-degree editorial food photography",
+    "Modern Fine Dining": "Michelin-inspired restraint, dramatic restaurant side lighting, shallow depth of field food photography",
+    "Rustic Artisanal": "warm homestyle elegance, relaxed natural textures, soft warm table lighting food photography",
 }
 
+# Standard plating options
 PLATE_OPTIONS = [
     "White Round Ceramic Plate",
     "Dark Matte Stoneware Plate",
     "Wide-Rim Shallow Pasta Bowl",
-    "Warm Speckled Clay Plate",
 ]
 
-EXAMPLE_DISHES = [
-    ["I made spaghetti with red tomato sauce, grated parmesan, and a few fresh basil leaves.", "Modern Fine Dining", "Wide-Rim Shallow Pasta Bowl"],
-    ["Pan-seared salmon fillet, creamy mashed potatoes, steamed green beans, and a lemon wedge.", "Minimalist Nordic", "Dark Matte Stoneware Plate"],
-    ["Homemade chicken curry with white basmati rice and chopped cilantro.", "Bistro Contemporary", "White Round Ceramic Plate"],
-    ["Warm chocolate brownie with vanilla ice cream and sliced strawberries.", "Rustic Artisanal", "Warm Speckled Clay Plate"],
+# Standardized dish benchmark suite for controlled batch evaluation.
+# Each dish includes a fixed ID, ingredient list, style, and plate vessel
+BENCHMARK_DISHES = [
+    {"id": "D01", "text": "Pan-seared salmon fillet, creamy mashed potatoes, steamed green beans, lemon wedge", "style": "Minimalist Nordic", "plate": "Dark Matte Stoneware Plate"},
+    {"id": "D02", "text": "Spaghetti with red tomato sauce, grated parmesan cheese, fresh basil leaves", "style": "Modern Fine Dining", "plate": "Wide-Rim Shallow Pasta Bowl"},
+    {"id": "D03", "text": "Grilled chicken breast, roasted sweet potato cubes, steamed broccoli florets", "style": "Minimalist Nordic", "plate": "White Round Ceramic Plate"},
+    {"id": "D04", "text": "Beef steak slices, roasted baby potatoes, sautéed mushrooms", "style": "Modern Fine Dining", "plate": "Dark Matte Stoneware Plate"},
+    {"id": "D05", "text": "Chickpea and spinach curry with white basmati rice and chopped cilantro", "style": "Rustic Artisanal", "plate": "Wide-Rim Shallow Pasta Bowl"}
 ]
 
 
-def build_baseline_prompt(user_dish_input: str) -> str:
-    """Naive baseline prompt: passes the user's text directly to the image generator without LLM planning."""
-    return f"A nicely plated dish of {user_dish_input}, professional food photography."
+def condition_a_prompt(user_dish_input: str) -> str:
+    """Condition A (Naive): Raw dish text sent straight to the image model."""
+    return f"A plated dish of {user_dish_input}."
+
+def condition_a_prime_prompt(user_dish_input: str, style: str, plate_type: str) -> str:
+    """Condition A' (Matched Control): Same style, plate, and fidelity text as B, with NO LLM spatial planning."""
+    style_desc = STYLE_GUIDES.get(style, STYLE_GUIDES["Minimalist Nordic"])
+    return (
+        f"Realistic food photography of {user_dish_input} served on a {plate_type}. "
+        f"Style and lighting: {style_desc}. "
+        f"Use strictly only the listed ingredients with no extra unmentioned garnishes."
+    )
