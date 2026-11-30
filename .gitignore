@@ -1,0 +1,19 @@
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# in case anyone creates a local .env
+.env
+
+# Jupyter & temporary archives
+.ipynb_checkpoints/
+*.zip
