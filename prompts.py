@@ -47,11 +47,14 @@ def condition_a_prompt(user_dish_input: str) -> str:
     """Condition A (Naive): Raw dish text sent straight to the image model."""
     return f"A plated dish of {user_dish_input}."
 
-def condition_a_prime_prompt(user_dish_input: str, style: str, plate_type: str) -> str:
-    """Condition A' (Matched Control): Same style, plate, and fidelity text as B, with NO LLM spatial planning."""
-    style_desc = STYLE_GUIDES.get(style, STYLE_GUIDES["Minimalist Nordic"])
+def build_shared_prefix(dish_text: str, plate_type: str) -> str:
+    """Identical opening for A' and B, so the only difference is the layout phrase."""
     return (
-        f"Realistic food photography of {user_dish_input} served on a {plate_type}. "
-        f"Style and lighting: {style_desc}. "
-        f"Use strictly only the listed ingredients with no extra unmentioned garnishes."
+        f"Food photography of strictly ONLY {dish_text}, no extra garnishes. "
+        f"Served on {plate_type}."
     )
+
+def build_condition_a_prime_prompt(user_dish_input: str, style: str, plate_type: str) -> str:
+    """Condition A' (Matched Control): same prefix and style as B, NO LLM layout phrase."""
+    style_desc = STYLE_GUIDES.get(style, STYLE_GUIDES["Minimalist Nordic"])
+    return f"{build_shared_prefix(user_dish_input, plate_type)} {style_desc}."
