@@ -122,7 +122,7 @@ def render_image(prompt: str, seed: int) -> Image.Image:
     result = pipe(
         prompt=safe_prompt,
         num_inference_steps=4,
-        guidance_scale=0.0,
+        guidance_scale=0.5,
         width=512,
         height=512,
         generator=generator,
