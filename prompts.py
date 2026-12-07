@@ -35,11 +35,10 @@ PLATE_OPTIONS = [
 # Standardized dish benchmark suite for controlled batch evaluation.
 # Each dish includes a fixed ID, ingredient list, style, and plate vessel
 BENCHMARK_DISHES = [
-    {"id": "D01", "text": "Pan-seared salmon fillet, creamy mashed potatoes, steamed green beans, lemon wedge", "style": "Minimalist Nordic", "plate": "Dark Matte Stoneware Plate"},
-    {"id": "D02", "text": "Spaghetti with red tomato sauce, grated parmesan cheese, fresh basil leaves", "style": "Modern Fine Dining", "plate": "Wide-Rim Shallow Pasta Bowl"},
-    {"id": "D03", "text": "Grilled chicken breast, roasted sweet potato cubes, steamed broccoli florets", "style": "Minimalist Nordic", "plate": "White Round Ceramic Plate"},
-    {"id": "D04", "text": "Beef steak slices, roasted baby potatoes, sautéed mushrooms", "style": "Modern Fine Dining", "plate": "Dark Matte Stoneware Plate"},
-    {"id": "D05", "text": "Chickpea and spinach curry with white basmati rice and chopped cilantro", "style": "Rustic Artisanal", "plate": "Wide-Rim Shallow Pasta Bowl"}
+    {"id": "D01", "text": "Kale and mashed potato, sliced smoked sausage, rich brown gravy, pickled pearl onions", "style": "Minimalist Nordic", "plate": "White Round Ceramic Plate"},
+    {"id": "D02", "text": "Slow-cooked braised beef, braised red cabbage with apple, boiled potatoes", "style": "Rustic Artisanal", "plate": "White Round Ceramic Plate"},
+    {"id": "D03", "text": "Spaghetti with red tomato sauce, grated parmesan cheese, fresh basil leaves", "style": "Modern Fine Dining", "plate": "Wide-Rim Shallow Pasta Bowl"},
+    {"id": "D04", "text": "Breaded chicken cutlet, red marinara sauce, melted mozzarella cheese, roasted zucchini slices", "style": "Modern Fine Dining", "plate": "Dark Matte Stoneware Plate"},
 ]
 
 
