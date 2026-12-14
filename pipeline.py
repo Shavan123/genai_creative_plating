@@ -70,7 +70,7 @@ def generate_llm_plan(
         "Convert the user's dish description into a JSON object with exactly 4 keys:\n"
         '1. "parsed_ingredients": concise comma-separated list of ONLY the user\'s actual ingredients.\n'
         '2. "spatial_features": list of 3 short spatial claims (e.g., ["protein off-center left", "vertical stack", "40% empty rim"]).\n'
-                '3. "layout_phrase": an ULTRA-CONCISE 15-20 word description of exact spatial positions on the plate and negative space only. Do NOT mention lighting, do NOT repeat the ingredient list, and do NOT add unmentioned garnishes.\n'
+        '3. "layout_phrase": an ULTRA-CONCISE 15-20 word description of exact spatial positions on the plate and negative space only. Do NOT mention lighting, do NOT repeat the ingredient list, and do NOT add unmentioned garnishes.\n'
         '4. "plating_steps": 3 concise numbered assembly steps for a home cook.\n'
         "Return ONLY valid JSON."
     )
