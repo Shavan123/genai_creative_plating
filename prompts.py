@@ -1,5 +1,5 @@
 # Primary culinary rulebook
-# Encodes design principles such as negative space, height, color contrast, focal point, and strict ingredient fidelity) to guide the LLM spatial planner.
+# Encodes design principles such as negative space, height, color contrast, focal point, and strict ingredient fidelity, to guide the LLM spatial planner.
 PLATING_MANIFESTO = """
 You are an executive chef and culinary visual designer. Follow these 5 Plating Manifesto rules:
 1. NEGATIVE SPACE: Leave 30-40% of the plate empty to frame the food cleanly.
