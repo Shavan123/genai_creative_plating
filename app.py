@@ -44,8 +44,13 @@ def run_demo_comparison(dish_text, style, plate_type, grounding, seed):
     b_score = score_plating_image(parsed_ing, b_img)
 
     # Condition C: Plan + Critic (Best of N=3 seeds)
-    c_img, c_score, _ = run_condition_c_critic(
+    c_img, c_clip_dict, _ = run_condition_c_critic(
         b_prompt, parsed_ing, base_seed=seed, n_candidates=3
+    )
+    c_vlm_score = score_plating_image(parsed_ing, c_img)
+    c_score_text = (
+        f"{format_score(c_vlm_score)}\n"
+        f"CLIP Score: {c_clip_dict['clip_score']:.2f}"
     )
 
     spatial_claims = "\n".join(f"- {feat}" for feat in plan.get("spatial_features", []))
@@ -61,7 +66,7 @@ def run_demo_comparison(dish_text, style, plate_type, grounding, seed):
         b_img,
         format_score(b_score),
         c_img,
-        format_score(c_score),
+        c_score_text,
         steps_md,
         f"--- Condition A' (Matched Control) ---\n{a_prime_prompt}\n\n--- Condition B/C (LLM Spatial Plan) ---\n{b_prompt}",
     )
@@ -72,7 +77,7 @@ def build_demo() -> gr.Blocks:
         gr.Markdown(
             "# AI Creative Plating Assistant — Hybrid Research Demo\n"
             "**Research Question:** *Does explicit LLM spatial planning improve plating beyond prompt specificity alone ($A'$ vs. $B$), "
-            "and does a VLM critic loop ($C$) improve output quality?*"
+            "and does a CLIP critic loop ($C$) improve output quality?*"
         )
 
         with gr.Row():
@@ -117,9 +122,9 @@ def build_demo() -> gr.Blocks:
                         out_b = gr.Image(label="Condition B Output")
                         eval_b = gr.Textbox(label="VLM Judge Score (B)", lines=3, interactive=False)
                     with gr.Column():
-                        gr.Markdown("### Condition C: Plan + Critic\n*(Best of N=3 candidates ranked by VLM)*")
+                        gr.Markdown("### Condition C: Plan + Critic\n*(Best of N=3 candidates ranked by CLIP)*")
                         out_c = gr.Image(label="Condition C Output")
-                        eval_c = gr.Textbox(label="VLM Judge Score (C)", lines=3, interactive=False)
+                        eval_c = gr.Textbox(label="CLIP Critic Score (C)", lines=3, interactive=False)
 
                 with gr.Tabs():
                     with gr.Tab("Spatial Plan & Home-Cook Instructions"):
