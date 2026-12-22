@@ -133,8 +133,7 @@ def render_image(prompt: str, seed: int) -> Image.Image:
 def run_condition_c_critic(
     image_prompt: str, parsed_ingredients: str, base_seed: int, n_candidates: int = 3
 ) -> tuple[Image.Image, dict, list[dict]]:
-    """Condition C (Plan + Critic): Generates N candidates across seeds and selects the top VLM-scored image."""
-    from evaluator import score_plating_image
+    """Condition C (Plan + Critic): Generates N candidates across seeds and selects the top CLIP-scored image."""
 
     candidates = []
     for i in range(n_candidates):
