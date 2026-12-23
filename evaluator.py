@@ -6,6 +6,8 @@ from pipeline import _run_qwen_chat
 
 def score_plating_image(available_ingredients: str, generated_image: Image.Image) -> dict:
     """Strict local VLM-as-a-Judge calibrated around 3/5 baseline to avoid score inflation."""
+    # Prompt creation to ask Qwen to check for extra/missing items first, then score on a 3/5 baseline
+    # so it doesn't just hand out 15/15 to every decent looking photo
     prompt_text = (
         f"You are a strict culinary inspector auditing a generated food image against the user's ONLY allowed ingredients: [{available_ingredients}].\n\n"
         "First, inspect the image closely for ANY unmentioned herbs, green leaves, extra sauces, powders, or side items not in the allowed list.\n"
@@ -19,6 +21,7 @@ def score_plating_image(available_ingredients: str, generated_image: Image.Image
         '"reproducibility": <int 1-5>, "critique": "<1 critical sentence explaining deductions>"}'
     )
 
+    # Pass the generated image alongside the grading prompt
     messages = [
         {
             "role": "user",
@@ -28,11 +31,13 @@ def score_plating_image(available_ingredients: str, generated_image: Image.Image
             ],
         }
     ]
-
+    # temperature=0.0 keeps judging deterministic (greedy decoding)
     raw = _run_qwen_chat(messages, max_new_tokens=190, temperature=0.0)
     try:
+        # Grab just the {...} JSON block
         match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
         data = json.loads(match.group(0) if match else raw)
+        # Keep each score between 1-5, default to 3 if a key is missing, and compute total
         fid = max(1, min(5, int(data.get("ingredient_fidelity", 3))))
         bal = max(1, min(5, int(data.get("compositional_balance", 3))))
         rep = max(1, min(5, int(data.get("reproducibility", 3))))
@@ -42,6 +47,7 @@ def score_plating_image(available_ingredients: str, generated_image: Image.Image
         data["total_score"] = fid + bal + rep
         return data
     except Exception:
+        # Return 0 on a parse failure so batch runs keep going
         return {
             "detected_extras": "unknown",
             "ingredient_fidelity": 0,
