@@ -57,8 +57,16 @@ scipy>=1.12.0
 
 ---
 ## Major developmental milestones
+On 25-10-26 we had set out work distribution and developed an outline on the form of the project
+On 30-11-26 we had a working prototype
+On 08-12-26 we had a working and running system that generated images of different dishes
+On 16-12-26 the survey was published and shared to our participants
+On 20-12-26 we closed the survey and collected the recorded responses
 
 ## Authors & Task Allocation
 Martijn Biemans(s2168278): prompts.py\
 Shavan Sewradj(s3959058): prompts.py, models.py, evaluator.py, pipeline.py, genai_plating_project.ipynb\
 Niels van der Goot (s3897265): prompts.py, critic.py, run_experiments.py, app.py, genai_plating_project.ipynb
+We all did research in how we should design this system.
+Niels and Shavan implemented the code of the AI and Martijn designed the human study. We had weekly meetings on Wednesdays where we would work on the project together and discuss problems we encountered and where we helped each other solve these problems.
+The report was written by all three members.
