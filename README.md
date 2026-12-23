@@ -7,14 +7,11 @@ A Proof-of-Concept (PoC) Creativity Support Tool and experimental testbed develo
 ## Project Type & Overview
 This project is implemented as a **Proof-of-Concept (PoC)** rather than a large-scale production system or a reimplementation of an existing repository. It runs on compact, ungated open-weight models inside a single free **Google Colab T4 GPU (15 GB VRAM)**, using a controlled 10-dish text benchmark (`BENCHMARK_DISHES`) to explore the creative workflow and test spatial prompting.
 
-### Research Question
-> **
+---
 
 ## Installation & Usage
-
 No Hugging Face tokens (`HF_TOKEN`) or `.env` files are required because all models are ungated and downloaded automatically at runtime.
 
-### Option 1: Google Colab (Recommended)
 1. Open `genai_plating_project.ipynb` in [Google Colab](https://colab.research.google.com/).
 2. Enable a GPU via **Runtime $\to$ Change runtime type $\to$ T4 GPU**.
 3. Run the notebook cells as needed:
@@ -27,6 +24,18 @@ No Hugging Face tokens (`HF_TOKEN`) or `.env` files are required because all mod
 
 *(Note: To only run the live interactive demo, you only need to run **Cell 1 (Setup)** and **Cell 6 (Interactive Demo)**. Cells 2-4 do not need to be rerun, they were used for initial sanity checks and generating the experiment dataset, which is already saved in `data/`.)*
 
+### Using the Interactive Gradio Demo (`app.py`)
+1. Use the interactive UI directly in Colab or click the public `https://....gradio.live` link it prints. If running locally, open the URL printed in your terminal.
+2. Enter a dish description or list of ingredients, or click one of the preset examples from `BENCHMARK_DISHES[:4]`.
+3. Select a Style, Plate Type, Grounding Mode (`manifesto` or `few_shot`), and Seed.
+4. Click **Generate & Compare Conditions** to view side by side outputs for:
+   - **Condition `A'` (Matched Control)**
+   - **Condition `B` (LLM Spatial Plan)**
+   - **Condition `C` (Plan + Critic)**
+5. Below the images, you can read each condition's VLM rubric score (`Fidelity`, `Balance`, `Repro`, `Total /15`, and critique), the parsed ingredients, the LLM's planned spatial features, home cook assembly steps, and the exact prompts sent to SDXL-Turbo.
+
+---
+
 ## Models, Dependencies & Licensing
 This project is strictly for non-commercial academic research. All models are loaded via Hugging Face and remain subject to their respective models' original licenses:
 - Qwen/Qwen3.5-2B (Alibaba, via transformers) - Used for both spatial layout planning and VLM-as-a-Judge scoring (Apache 2.0).
@@ -35,7 +44,21 @@ This project is strictly for non-commercial academic research. All models are lo
 
 - openai/clip-vit-base-patch32 (OpenAI, via transformers) - Used in critic.py for continuous image-text similarity ranking in Condition C and batch logging (MIT License).
 
-## Authors
+### Dependencies (`requirements.txt`)
+All Python packages are listed in `requirements.txt` and installed via `pip install -r requirements.txt`:\
+torch>=2.2.0\
+transformers>=5.0.0\
+diffusers>=0.30.0\
+accelerate>=0.33.0\
+gradio>=5.0.0\
+pillow>=10.0.0\
+pandas>=2.2.0\
+scipy>=1.12.0
+
+---
+## Major developmental milestones
+
+## Authors & Task Allocation
 Martijn Biemans(s2168278)\
 Shavan Sewradj(s3959058)\
 Niels van der Goot (s3897265)
