@@ -59,6 +59,6 @@ scipy>=1.12.0
 ## Major developmental milestones
 
 ## Authors & Task Allocation
-Martijn Biemans(s2168278)\
-Shavan Sewradj(s3959058)\
-Niels van der Goot (s3897265)
+Martijn Biemans(s2168278): prompts.py, models.py, evaluator.py, pipeline.py, genai_plating_project.ipynb\
+Shavan Sewradj(s3959058): prompts.py, critic.py, run_experiments.py, app.py, genai_plating_project.ipynb\
+Niels van der Goot (s3897265): prompts.py, 
