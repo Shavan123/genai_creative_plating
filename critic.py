@@ -4,6 +4,7 @@ from transformers import CLIPModel, CLIPProcessor
 _model = None
 _proc = None
 
+#Function that adds clip score 
 def clip_score(image, text: str) -> float:
     global _model, _proc
     if _model is None:
