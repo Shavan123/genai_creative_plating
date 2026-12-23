@@ -14,6 +14,9 @@ DEMO_EXAMPLES = [
 
 
 def format_score(score_dict: dict) -> str:
+    """
+    provide a clear score format
+    """
     return (
         f"Extras: {score_dict.get('detected_extras', 'none')} | "
         f"Fidelity: {score_dict.get('ingredient_fidelity', 0)}/5 | "
@@ -25,6 +28,9 @@ def format_score(score_dict: dict) -> str:
 
 
 def run_demo_comparison(dish_text, style, plate_type, grounding, seed):
+    """
+    Run a full comparison loop based on user input
+    """
     if not dish_text or not dish_text.strip():
         raise gr.Error("Please enter a dish description or list of ingredients.")
 
@@ -73,6 +79,9 @@ def run_demo_comparison(dish_text, style, plate_type, grounding, seed):
 
 
 def build_demo() -> gr.Blocks:
+    """
+    Build the full UI using Gradio
+    """
     with gr.Blocks(title="AI Creative Plating Assistant (Local Colab Edition)") as demo:
         gr.Markdown(
             "# AI Creative Plating Assistant — Hybrid Research Demo\n"
